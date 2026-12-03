@@ -1,0 +1,80 @@
+# Política de dependências e auditoria de segurança
+
+Objetivo: usar versões **estáveis**, **sem vulnerabilidades conhecidas** e com baixo risco
+de ataque à cadeia de suprimentos (pacote comprometido publicado no npm).
+
+## Regras
+
+1. **Versões exatas** no `package.json` (`save-exact=true`) e `package-lock.json` versionado.
+   Instalação reprodutível com `npm ci`.
+2. **Quarentena de 14 dias**: a árvore é resolvida com `npm install --before=<hoje − 14 dias>`.
+   Pacotes comprometidos costumam ser detectados e removidos em horas ou dias; esperar
+   14 dias evita ser um dos primeiros a instalar.
+3. **Exceção só para correção de segurança**: se `npm audit` apontar uma falha corrigida
+   numa versão mais nova que a quarentena, a correção entra via `overrides`, depois de
+   conferir quem publicou e ler o diff (`npm diff`).
+4. **Scripts de instalação bloqueados** (`ignore-scripts=true` no `.npmrc`). Scripts de
+   `postinstall` são o principal vetor de ataque; os necessários rodam de forma explícita.
+5. **Sem pré-release** (beta, RC) em dependências de produção.
+6. `npm audit` e `npm audit signatures` rodam no CI (Fase 6).
+
+## Auditoria de 2026-12-03 (Fase 2)
+
+Corte de quarentena: **2026-11-19**. Árvore: **637 pacotes**.
+
+| Verificação                       | Resultado                                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm audit` (todas as deps)       | **0 vulnerabilidades** (após as 2 exceções abaixo)                                                                                           |
+| `npm audit --omit=dev` (produção) | **0 vulnerabilidades**                                                                                                                       |
+| Pacotes publicados há < 14 dias   | só as 2 exceções de segurança                                                                                                                |
+| Pacotes depreciados               | `eslint@9.39.5` (ver "Riscos aceitos")                                                                                                       |
+| Pacotes com script de instalação  | `prisma` (checa versão do Node), `@prisma/engines` (baixa o binário de migração), `fsevents` (recompila módulo nativo; já vem pré-compilado) |
+
+### Exceções de segurança (overrides)
+
+| Pacote        | De → para                     | Motivo                                                                                                                                                        | Verificação                                                                                                                                                                         |
+| ------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cross-spawn` | 7.0.6 → **7.1.2** (3 dias)    | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), crítica: injeção de comando **só no Windows**. Usado pelo ESLint (dev).             | Mesmo mantenedor (`satazor`) das versões anteriores; diff lido: só reescreve o escape de argumentos do `cmd.exe`, sem rede, sem código ofuscado, sem novos scripts ou dependências. |
+| `effect`      | 3.20.0 → **3.22.5** (14 dias) | [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw), alta: ReDoS. Usado só pelo **Prisma CLI** (`@prisma/config`, dev), que fixa 3.20.0. | Publicado pelo GitHub Actions do projeto com proveniência SLSA. Mesmo major (3.x); compatibilidade validada rodando os comandos do Prisma.                                          |
+
+### Versões escolhidas (diretas)
+
+| Pacote                                      | Versão                  | Observação                                               |
+| ------------------------------------------- | ----------------------- | -------------------------------------------------------- |
+| next / eslint-config-next                   | 16.4.6                  | 16.5.0 saiu em 2026-12-02 (dentro da quarentena)         |
+| react / react-dom                           | 19.3.1                  |                                                          |
+| better-auth                                 | 1.7.26                  | 1.7.29 dentro da quarentena                              |
+| @prisma/client, @prisma/adapter-pg, prisma  | 7.10.1                  | `latest` do Prisma aponta para 8.0.0-rc (pré-release)    |
+| zod                                         | 4.6.7                   |                                                          |
+| typescript                                  | 6.0.3                   | TS 7 não é suportado pelo `typescript-eslint` (`<6.1.0`) |
+| eslint                                      | 9.39.5                  | plugins do `eslint-config-next` não aceitam ESLint 10    |
+| tailwindcss / @tailwindcss/postcss          | 4.3.5                   |                                                          |
+| prettier / prettier-plugin-tailwindcss      | 3.10.1 / 0.8.1          |                                                          |
+| vitest / vite                               | 5.1.1 / 8.3.8           |                                                          |
+| @playwright/test                            | 1.65.1                  |                                                          |
+| dotenv                                      | 18.0.10                 |                                                          |
+| @types/node, @types/react, @types/react-dom | 24.19.2, 19.3.0, 19.3.0 |                                                          |
+
+### Imagem do PostgreSQL
+
+Imagem: `postgres:17.12-alpine3.24`, fixada por digest
+`sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73` (publicada em 2026-11-21).
+
+Docker Scout (críticas e altas, arm64):
+
+| Componente                               | Achados              | Análise                                                                                                                                                                             |
+| ---------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/usr/local/bin/gosu` (Go stdlib 1.24.6) | 4 críticas, 30 altas | `gosu` só troca de usuário na inicialização do contêiner e encerra; não abre rede nem processa entrada externa. Presente em **todas** as variantes oficiais (17/18, alpine/debian). |
+| openssl, busybox, libxml2, musl (Alpine) | 12 altas             | Correções já existem nos repositórios do Alpine; a imagem oficial ainda não foi reconstruída.                                                                                       |
+
+**Risco aceito para desenvolvimento local**: o banco escuta só em `127.0.0.1`, guarda apenas
+dados fictícios e não roda em produção. Em produção o banco seria gerenciado (Neon, RDS…),
+fora desta imagem. A digest será atualizada quando a imagem oficial for reconstruída.
+
+## Riscos aceitos
+
+- **ESLint 9 fora do suporte oficial** (ESLint 10 saiu em 2026-02). Ferramenta de
+  desenvolvimento que só analisa o nosso próprio código; não vai para o build. Migrar para 10
+  hoje exigiria remover `eslint-plugin-jsx-a11y` (regras de acessibilidade), que ainda não
+  suporta o 10. Reavaliar a cada fase.
+- **Imagem do Postgres** com CVEs conhecidos (tabela acima), restrita ao ambiente local.

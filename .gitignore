@@ -1,0 +1,27 @@
+# dependências
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# ambiente (segredos) — só o .env.example é versionado
+.env
+.env*.local
+.env.test
+
+# Prisma Client gerado
+src/generated/
+
+# testes
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# ferramentas locais
+.superpowers/
+.DS_Store
+*.log

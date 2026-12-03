@@ -1,0 +1,31 @@
+import 'dotenv/config'
+import { defineConfig, devices } from '@playwright/test'
+
+const PORT = 3100
+const baseURL = `http://127.0.0.1:${PORT}`
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  fullyParallel: false,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL,
+    trace: 'on-first-retry',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: {
+    // Build de produção: testa o que de fato vai ao ar, não o modo dev.
+    command: `npm run build && npm run start -- -p ${PORT}`,
+    url: baseURL,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+    env: {
+      // O E2E nunca usa o banco de desenvolvimento.
+      DATABASE_URL: process.env.DATABASE_URL_TEST ?? '',
+      BETTER_AUTH_URL: baseURL,
+      NEXT_TELEMETRY_DISABLED: '1',
+    },
+  },
+})

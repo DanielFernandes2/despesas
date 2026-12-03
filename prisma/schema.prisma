@@ -1,0 +1,253 @@
+// Modelo de dados — ver docs/arquitetura.md (seção 5).
+// Regras: dinheiro sempre em centavos (Int); percentuais em pontos-base (Int, 10000 = 100%).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Autenticação (formato esperado pelo Better Auth) ───────────────────────
+// O Better Auth gera os ids desses modelos; por isso não há @default no id.
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  memberships      GroupMember[]
+  invitesCreated   Invite[]       @relation("InviteCreatedBy")
+  expensesPaid     Expense[]      @relation("ExpensePaidBy")
+  expensesCreated  Expense[]      @relation("ExpenseCreatedBy")
+  shares           ExpenseShare[]
+  paymentsSent     Payment[]      @relation("PaymentFrom")
+  paymentsReceived Payment[]      @relation("PaymentTo")
+  paymentsCreated  Payment[]      @relation("PaymentCreatedBy")
+  activities       Activity[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// providerId = "credential" para e-mail/senha; aí `password` guarda o hash.
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// ─── Domínio ────────────────────────────────────────────────────────────────
+// Ids UUIDv7: ordenados pelo tempo, o que mantém os índices compactos.
+// Relações com User usam Restrict: histórico financeiro nunca some em cascata.
+
+enum GroupRole {
+  OWNER
+  MEMBER
+}
+
+enum SplitMethod {
+  EQUAL
+  EXACT
+  PERCENT
+}
+
+enum ExpenseCategory {
+  FOOD
+  GROCERIES
+  TRANSPORT
+  HOUSING
+  UTILITIES
+  ENTERTAINMENT
+  TRAVEL
+  SHOPPING
+  HEALTH
+  OTHER
+}
+
+enum ActivityType {
+  GROUP_CREATED
+  GROUP_UPDATED
+  MEMBER_JOINED
+  MEMBER_LEFT
+  INVITE_CREATED
+  INVITE_REVOKED
+  EXPENSE_CREATED
+  EXPENSE_UPDATED
+  EXPENSE_DELETED
+  PAYMENT_CREATED
+  PAYMENT_DELETED
+}
+
+model Group {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  name       String    @db.VarChar(80)
+  currency   String    @default("BRL") @db.Char(3)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  members    GroupMember[]
+  invites    Invite[]
+  expenses   Expense[]
+  payments   Payment[]
+  activities Activity[]
+
+  @@map("groups")
+}
+
+// Sair do grupo = preencher leftAt (a linha fica, pois despesas antigas apontam para a pessoa).
+model GroupMember {
+  id       String    @id @default(uuid(7)) @db.Uuid
+  groupId  String    @db.Uuid
+  group    Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role     GroupRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+// O token do link nunca é salvo: só o hash SHA-256 (64 caracteres hex).
+model Invite {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  groupId     String    @db.Uuid
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  tokenHash   String    @unique @db.Char(64)
+  createdById String
+  createdBy   User      @relation("InviteCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  useCount    Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  @@index([groupId])
+  @@map("invites")
+}
+
+// Invariante (garantido na camada de serviço): soma de shares.shareCents = amountCents.
+model Expense {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  groupId     String          @db.Uuid
+  group       Group           @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  description String          @db.VarChar(120)
+  amountCents Int
+  paidById    String
+  paidBy      User            @relation("ExpensePaidBy", fields: [paidById], references: [id], onDelete: Restrict)
+  date        DateTime        @db.Date
+  category    ExpenseCategory @default(OTHER)
+  splitMethod SplitMethod
+  createdById String
+  createdBy   User            @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  deletedAt   DateTime?
+
+  shares ExpenseShare[]
+
+  @@index([groupId, date])
+  @@map("expenses")
+}
+
+model ExpenseShare {
+  id         String  @id @default(uuid(7)) @db.Uuid
+  expenseId  String  @db.Uuid
+  expense    Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  shareCents Int
+  percentBp  Int? // só quando splitMethod = PERCENT
+
+  @@unique([expenseId, userId])
+  @@index([userId])
+  @@map("expense_shares")
+}
+
+model Payment {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  groupId     String    @db.Uuid
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  fromUserId  String
+  fromUser    User      @relation("PaymentFrom", fields: [fromUserId], references: [id], onDelete: Restrict)
+  toUserId    String
+  toUser      User      @relation("PaymentTo", fields: [toUserId], references: [id], onDelete: Restrict)
+  amountCents Int
+  date        DateTime  @db.Date
+  note        String?   @db.VarChar(200)
+  createdById String
+  createdBy   User      @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  @@index([groupId, date])
+  @@map("payments")
+}
+
+// Registro append-only; payload guarda um retrato do que mudou para exibir no histórico.
+model Activity {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  groupId   String       @db.Uuid
+  group     Group        @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  actorId   String
+  actor     User         @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  type      ActivityType
+  entityId  String?
+  payload   Json
+  createdAt DateTime     @default(now())
+
+  @@index([groupId, createdAt(sort: Desc)])
+  @@map("activities")
+}

@@ -1,0 +1,8 @@
+package-lock.json
+.next/
+src/generated/
+prisma/migrations/
+coverage/
+playwright-report/
+test-results/
+.superpowers/
