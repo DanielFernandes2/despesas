@@ -1,1 +1,73 @@
 @import 'tailwindcss';
+
+/*
+ * Direção visual "a notinha do bar" — ver docs/planos/2026-12-03-fase-3-auth-grupos-convites.md.
+ * Contrastes conferidos (WCAG AA): todos os pares de texto ≥ 5,4:1.
+ */
+@theme {
+  --color-tinta: #17202a;
+  --color-papel: #f2f4f3;
+  --color-branco: #ffffff;
+  --color-caneta: #2440b8;
+  --color-caneta-escura: #1a2f8a;
+  --color-recebe: #11703f;
+  --color-deve: #b23a1c;
+  --color-grafite: #55606b;
+  --color-borda-campo: #7c8781;
+  --color-linha: #cbd3ce;
+}
+
+/* As fontes vêm do next/font como variáveis CSS (definidas no <html>). */
+@theme inline {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+  }
+
+  /* Foco sempre visível para quem navega por teclado. */
+  :focus-visible {
+    outline: 2px solid var(--color-caneta);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-caneta) 20%, transparent);
+  }
+}
+
+@layer components {
+  /*
+   * Assinatura visual: o rodapé serrilhado da comanda.
+   * Uma máscara recorta "dentes" na base do elemento; o resto fica intacto.
+   */
+  .borda-comanda {
+    --dente: 7px;
+    padding-bottom: calc(var(--dente) + 0.75rem);
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--dente)) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+        bottom / calc(2 * var(--dente)) var(--dente) repeat-x;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

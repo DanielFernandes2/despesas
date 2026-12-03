@@ -86,6 +86,17 @@ model Verification {
   @@map("verifications")
 }
 
+// Contadores do rate limit do Better Auth. No banco (e não em memória) para valer
+// mesmo com várias instâncias do servidor.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limits")
+}
+
 // ─── Domínio ────────────────────────────────────────────────────────────────
 // Ids UUIDv7: ordenados pelo tempo, o que mantém os índices compactos.
 // Relações com User usam Restrict: histórico financeiro nunca some em cascata.

@@ -96,8 +96,13 @@ foto) vê um avatar com iniciais e cor derivada do id. O perfil edita o nome.
 
 ### D6. UI
 
-- Tailwind + shadcn/ui (o código dos componentes fica no repo, então é explicável).
-- Gráficos com Recharts + **tabela alternativa** para leitor de tela.
+- Tailwind 4 com tokens próprios (direção visual "a notinha do bar": papel frio, azul
+  de caneta, valores em fonte mono, rodapé serrilhado de comanda nos cartões de saldo).
+- Componentes escritos à mão em `src/components/ui/` (Button, Field, Avatar,
+  ConfirmDialog…), sem shadcn/Radix: o CLI do shadcn instalaria dependências fora da
+  quarentena (ver `docs/dependencias.md`). Confirmações usam o `<dialog>` nativo.
+- Fontes Bricolage Grotesque / Figtree / IBM Plex Mono via `next/font` (servidas pelo app).
+- Gráficos (Fase 5) com **tabela alternativa** para leitor de tela.
 - Interface em pt-BR; identificadores no código em inglês. Formatação com
   `Intl.NumberFormat('pt-BR', { style: 'currency', currency })`.
 
@@ -286,7 +291,7 @@ Tabelas padrão do Auth.js (`Account`, `VerificationToken`) entram pelo adapter.
 
 | Rota                                          | Conteúdo                                                                 |
 | --------------------------------------------- | ------------------------------------------------------------------------ |
-| `/login`, `/cadastro`                         | e-mail/senha + botões sociais                                            |
+| `/entrar`, `/criar-conta`                     | e-mail/senha + botões sociais (aceitam `?next=` validado)                |
 | `/` (logado)                                  | meus grupos com meu saldo em cada um; estado vazio com CTA "Criar grupo" |
 | `/grupos/novo`                                | criar grupo                                                              |
 | `/grupos/[id]`                                | abas: Despesas · Saldos · Histórico · Dashboard                          |
@@ -299,6 +304,12 @@ Tabelas padrão do Auth.js (`Account`, `VerificationToken`) entram pelo adapter.
 Cada rota tem `loading.tsx` (skeleton), `error.tsx` e estado vazio próprio.
 Histórico paginado por cursor (20 itens). Dashboard: últimos 12 meses, por categoria
 e por mês, com alternância **total do grupo / minha parte**; pagamentos não contam como gasto.
+
+**Login por HTTP, não por Server Action (achado da Fase 3):** chamadas diretas a
+`auth.api.*` no servidor **não passam pelo rate limit** do Better Auth (provado em teste:
+7 tentativas, nenhuma bloqueada). Por isso entrar/criar conta usam o `authClient`, que
+chama `/api/auth/*` — ali o limite (5 tentativas/min por IP, guardado no banco) e a
+checagem de origem valem. O nome é normalizado no servidor por `databaseHooks`.
 
 **Permissões dentro do grupo (minha proposta):** qualquer membro cria/edita/exclui
 despesas e pagamentos e gera convites (como no Splitwise — tudo fica no histórico).

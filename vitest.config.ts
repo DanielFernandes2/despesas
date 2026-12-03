@@ -2,8 +2,14 @@ import 'dotenv/config'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
+const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
 // Alias "@/..." igual ao tsconfig, sem plugin extra.
-const alias = { '@': fileURLToPath(new URL('./src', import.meta.url)) }
+// "server-only" é resolvido pelo Next.js; nos testes vira um módulo vazio.
+const alias = {
+  '@': fromRoot('./src'),
+  'server-only': fromRoot('./tests/stubs/server-only.ts'),
+}
 
 export default defineConfig({
   resolve: { alias },

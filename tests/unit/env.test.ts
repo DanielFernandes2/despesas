@@ -32,6 +32,15 @@ describe('parseEnv', () => {
     )
   })
 
+  it('rejeita BETTER_AUTH_URL que não é http(s)', () => {
+    expect(() =>
+      parseEnv({ ...minimo, BETTER_AUTH_URL: 'javascript:alert(1)' }),
+    ).toThrow(/BETTER_AUTH_URL/)
+    expect(() =>
+      parseEnv({ ...minimo, BETTER_AUTH_URL: 'ftp://x.com' }),
+    ).toThrow(/BETTER_AUTH_URL/)
+  })
+
   it('rejeita par OAuth incompleto', () => {
     expect(() => parseEnv({ ...minimo, GITHUB_CLIENT_ID: 'id' })).toThrow(
       /GITHUB_CLIENT_SECRET/,

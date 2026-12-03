@@ -71,6 +71,27 @@ Docker Scout (críticas e altas, arm64):
 dados fictícios e não roda em produção. Em produção o banco seria gerenciado (Neon, RDS…),
 fora desta imagem. A digest será atualizada quando a imagem oficial for reconstruída.
 
+## Auditoria de 2026-12-03 (Fase 3 — interface)
+
+Corte de quarentena: **2026-11-19**. Resolvidas sobre o lock da Fase 2 (nenhum outro pacote muda).
+
+| Pacote           | Versão | Publicado  | Publicador                        | Deps transitivas | Script de instalação | `npm audit` |
+| ---------------- | ------ | ---------- | --------------------------------- | ---------------- | -------------------- | ----------- |
+| `clsx`           | 2.1.1  | 2024-04-23 | `lukeed` (autor)                  | 0                | não                  | 0           |
+| `tailwind-merge` | 3.7.0  | 2026-09-12 | GitHub Actions, proveniência SLSA | 0                | não                  | 0           |
+| `lucide-react`   | 1.75.0 | 2026-11-18 | GitHub Actions, proveniência SLSA | 0 (peer: react)  | não                  | 0           |
+
+Avaliados e **não adotados**:
+
+- **shadcn/ui CLI**: baixa código de um registro remoto e instala dependências por conta própria,
+  fora da quarentena. Os poucos componentes necessários são escritos à mão no mesmo estilo.
+- **Radix UI**: o diálogo de confirmação usa o `<dialog>` nativo do HTML (foco, Esc e
+  `aria-modal` do próprio navegador). Reavaliar se surgir um componente complexo (ex.: combobox).
+- **`server-only`**: o Next.js 16 resolve esse import internamente; no Vitest vira um alias vazio.
+
+Fontes (Bricolage Grotesque, Figtree, IBM Plex Mono) via `next/font/google`: baixadas do Google
+**no build** e servidas pelo próprio app — o navegador do usuário não faz requisição ao Google.
+
 ## Riscos aceitos
 
 - **ESLint 9 fora do suporte oficial** (ESLint 10 saiu em 2026-02). Ferramenta de

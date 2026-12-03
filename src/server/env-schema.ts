@@ -32,7 +32,12 @@ const rawSchema = z
     BETTER_AUTH_SECRET: requiredText.pipe(
       z.string().min(32, 'precisa de pelo menos 32 caracteres'),
     ),
-    BETTER_AUTH_URL: requiredText.pipe(z.url('deve ser uma URL válida')),
+    BETTER_AUTH_URL: requiredText.pipe(
+      z.url({
+        protocol: /^https?$/,
+        error: 'deve ser uma URL http:// ou https://',
+      }),
+    ),
     GITHUB_CLIENT_ID: optionalText,
     GITHUB_CLIENT_SECRET: optionalText,
     GOOGLE_CLIENT_ID: optionalText,
