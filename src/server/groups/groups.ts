@@ -2,7 +2,9 @@ import 'server-only'
 import type { GroupRole } from '@/generated/prisma/client'
 import { prisma } from '../db'
 import { ConflictError } from '../errors'
+import { getMyBalancesByGroup } from '../balances/balances'
 import { getMemberBalanceCents } from './balance'
+import { lockGroup } from './lock'
 import { requireMembership, requireOwner } from './membership'
 
 export type MemberPreview = { id: string; name: string; image: string | null }
@@ -62,17 +64,17 @@ export async function listMyGroups(userId: string): Promise<GroupSummary[]> {
     },
   })
 
-  // Uma consulta de saldo por grupo: aceitável para a quantidade de grupos de uma pessoa.
-  return Promise.all(
-    groups.map(async (group) => ({
-      id: group.id,
-      name: group.name,
-      currency: group.currency,
-      memberCount: group.members.length,
-      members: group.members.slice(0, 5).map((m) => m.user),
-      myBalanceCents: await getMemberBalanceCents(group.id, userId),
-    })),
-  )
+  // Saldos de todos os grupos numa única consulta (evita uma consulta por grupo).
+  const balances = await getMyBalancesByGroup(userId)
+
+  return groups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    currency: group.currency,
+    memberCount: group.members.length,
+    members: group.members.slice(0, 5).map((m) => m.user),
+    myBalanceCents: balances.get(group.id) ?? 0,
+  }))
 }
 
 export async function getGroupDetail(
@@ -129,6 +131,8 @@ export async function renameGroup(
 export async function leaveGroup(groupId: string, userId: string) {
   await prisma.$transaction(async (tx) => {
     const { member } = await requireMembership(groupId, userId, tx)
+    // Mesma trava das despesas: ninguém cria despesa com esta pessoa enquanto ela sai.
+    await lockGroup(tx, groupId)
 
     const balance = await getMemberBalanceCents(groupId, userId, tx)
     if (balance !== 0) {

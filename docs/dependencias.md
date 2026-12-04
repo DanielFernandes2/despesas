@@ -92,6 +92,18 @@ Avaliados e **não adotados**:
 Fontes (Bricolage Grotesque, Figtree, IBM Plex Mono) via `next/font/google`: baixadas do Google
 **no build** e servidas pelo próprio app — o navegador do usuário não faz requisição ao Google.
 
+## Auditoria de 2026-12-04 (Fase 4 — testes de propriedade)
+
+Corte de quarentena: **2026-11-20**.
+
+| Pacote                           | Versão | Publicado  | Publicador                        | Script de instalação | `npm audit` |
+| -------------------------------- | ------ | ---------- | --------------------------------- | -------------------- | ----------- |
+| `fast-check` (dev)               | 4.10.3 | 2026-11-18 | GitHub Actions, proveniência SLSA | não                  | 0           |
+| `pure-rand` (dep. do fast-check) | 8.4.2  | 2026-07-10 | GitHub Actions, proveniência SLSA | não                  | 0           |
+
+O `fast-check` 3.23.2 já existia na árvore (dependência do `effect`, usado pelo Prisma CLI);
+o npm o mantém aninhado em `node_modules/effect/` junto com o `pure-rand` 6.1.0 que ele usa.
+
 ## Riscos aceitos
 
 - **ESLint 9 fora do suporte oficial** (ESLint 10 saiu em 2026-02). Ferramenta de

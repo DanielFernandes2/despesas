@@ -152,19 +152,32 @@ Positivo = tem a receber; negativo = deve. A soma de todos os saldos é sempre 0
 - Minimizar o número de transferências é **NP-difícil** no caso geral. O mínimo é
   `n − k`, onde `n` = pessoas com saldo ≠ 0 e `k` = o maior número de subgrupos
   disjuntos cujo saldo soma zero.
-- Proposta **híbrida**:
-  - `n ≤ 15`: algoritmo **exato** por programação dinâmica sobre subconjuntos
-    (bitmask, `O(2ⁿ·n)`), encontra a partição máxima em subgrupos de soma zero e
-    liquida cada subgrupo com o guloso (k−1 transferências por subgrupo).
-  - `n > 15`: **guloso** (maior devedor paga ao maior credor), garante `≤ n−1`.
+- **Implementado (Fase 4)** em `src/domain/simplify-debts.ts`, de forma **híbrida**:
+  - `n ≤ 12`: algoritmo **exato** por programação dinâmica sobre subconjuntos
+    (bitmask + memo), encontra a partição máxima em subgrupos de soma zero e
+    liquida cada subgrupo com o guloso (tamanho−1 transferências por subgrupo).
+    O limite é 12 (e não 15, como na proposta) porque a reconstrução custa `O(3ⁿ)`:
+    3¹² ≈ 530 mil passos; 3¹⁵ ≈ 14 milhões. Medido: pior caso com 12 pessoas ±1 em 0,6 ms.
+  - `n > 12`: **guloso** (maior devedor paga ao maior credor), garante `≤ n−1`.
   - Saída determinística (desempates por `userId`) para testes estáveis.
-- Casos de borda nos testes: grupo vazio; todos zerados; 1 devedor/1 credor;
-  um credor e vários devedores; centavos ímpares; caso em que o guloso faz 4 e o
-  ótimo faz 3 (saldos `[+6, +4, −3, −3, −4]`: o ótimo vê os subgrupos `{+4, −4}` e
-  `{+6, −3, −3}`; o guloso casa `+6` com `−4` e perde isso); entrada que não
-  soma zero → erro; `n = 15` e `n = 16` (troca de estratégia); valores grandes.
-- Teste de propriedade (opcional, dependência `fast-check`): para saldos aleatórios,
-  aplicar as transferências zera todos e o total de transferências ≤ n−1.
+- Testes de exemplo: grupo vazio; todos zerados; 1 devedor/1 credor; um credor e vários
+  devedores; o caso em que o guloso faz 4 e o ótimo faz 3 (saldos `[+6, +4, −3, −3, −4]`:
+  o ótimo vê os subgrupos `{+4, −4}` e `{+6, −3, −3}`; o guloso casa `+6` com `−4` e
+  perde isso); soma ≠ 0 → erro; 13 pessoas (troca de estratégia).
+- Testes de propriedade (`fast-check`): as transferências zeram todos; são positivas e
+  vão de quem deve para quem recebe; ≤ n−1 e ≤ guloso; embaralhar a entrada não muda a
+  saída; e, até 7 pessoas, o resultado é igual ao **ótimo por força bruta** (oráculo
+  independente escrito no próprio teste, 500 casos aleatórios).
+
+**Regras adicionais fixadas na Fase 4:**
+
+- Despesa que envolve quem já saiu do grupo **não pode ser editada nem excluída**
+  (sair exige saldo zero; mexer nela criaria dívida para quem não vê mais o grupo).
+- **Trava do grupo** (`SELECT … FOR UPDATE` na linha do grupo) no início de toda
+  operação que mexe em saldos e ao sair do grupo. Um teste de concorrência (sair ×
+  criar despesa ao mesmo tempo) falhou 3 de 3 vezes sem a trava e passa com ela.
+- Saldos vêm de **uma consulta agregada** (`UNION ALL` de movimentos + `GROUP BY`);
+  a home busca o saldo de todos os grupos numa única consulta.
 
 ## 5. Modelo de dados
 

@@ -47,6 +47,8 @@ test('convidado entra pelo link depois de criar conta', async ({ page }) => {
 
   await expect(page).toHaveURL(groupPath)
   await expect(page.getByText('2 pessoas')).toBeVisible()
+  // A lista de pessoas fica na aba Saldos (desde a Fase 4).
+  await page.getByRole('link', { name: 'Saldos' }).click()
   await expect(page.getByText('Bruno Lima (você)')).toBeVisible()
 
   await signOut(page)
