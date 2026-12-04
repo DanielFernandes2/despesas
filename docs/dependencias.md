@@ -104,6 +104,23 @@ Corte de quarentena: **2026-11-20**.
 O `fast-check` 3.23.2 já existia na árvore (dependência do `effect`, usado pelo Prisma CLI);
 o npm o mantém aninhado em `node_modules/effect/` junto com o `pure-rand` 6.1.0 que ele usa.
 
+## Auditoria de 2026-12-04 (Fase 5 — seed)
+
+Corte de quarentena: **2026-11-20**. Só desenvolvimento (não vai para o build).
+
+| Pacote                                                          | Versão  | Publicado  | Publicador                        | Script de instalação                    | `npm audit` |
+| --------------------------------------------------------------- | ------- | ---------- | --------------------------------- | --------------------------------------- | ----------- |
+| `tsx`                                                           | 4.23.15 | 2026-09-20 | GitHub Actions, proveniência SLSA | não                                     | 0           |
+| `esbuild` (dep. do tsx)                                         | 0.28.2  | 2026-08-08 | GitHub Actions, proveniência SLSA | **sim** (`node install.js`) — bloqueado | 0           |
+| `@esbuild/<plataforma>` (26 opcionais; instala só a da máquina) | 0.28.2  | 2026-08-08 | GitHub Actions, proveniência SLSA | não                                     | 0           |
+
+O script do `esbuild` só confere o binário; com `ignore-scripts` o binário vem do pacote
+opcional da plataforma e funciona normalmente (verificado com `npx tsx --version`).
+
+Avaliado e **não adotado**: **Recharts** 3.11 — 19 pacotes de runtime no navegador
+(`@reduxjs/toolkit`, `immer`, `react-redux`, `redux`, `victory-vendor`, `es-toolkit`…),
+0 vulnerabilidades, mas peso e superfície desnecessários para dois gráficos simples.
+
 ## Riscos aceitos
 
 - **ESLint 9 fora do suporte oficial** (ESLint 10 saiu em 2026-02). Ferramenta de

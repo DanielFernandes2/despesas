@@ -30,6 +30,8 @@ export type ConflictCode =
   | 'INACTIVE_PARTICIPANT'
   /** Despesa envolve quem já saiu do grupo: alterá-la mudaria o saldo de quem não está mais lá. */
   | 'INVOLVES_FORMER_MEMBER'
+  /** Pagamento de uma pessoa para ela mesma. */
+  | 'SAME_PERSON'
 
 /** A ação viola uma regra de negócio no estado atual. */
 export class ConflictError extends Error {

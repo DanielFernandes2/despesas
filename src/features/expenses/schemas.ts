@@ -16,7 +16,7 @@ export type ExpenseField =
   'description' | 'amount' | 'paidById' | 'date' | 'category' | 'split'
 export type ExpenseFieldErrors = Partial<Record<ExpenseField, string>>
 
-const amountMessages: Record<MoneyParseError, string> = {
+export const amountMessages: Record<MoneyParseError, string> = {
   EMPTY: 'Informe o valor.',
   INVALID: 'Use um valor como 12,50.',
   TOO_SMALL: 'O valor precisa ser maior que zero.',

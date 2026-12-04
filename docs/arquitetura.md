@@ -102,7 +102,12 @@ foto) vê um avatar com iniciais e cor derivada do id. O perfil edita o nome.
   ConfirmDialog…), sem shadcn/Radix: o CLI do shadcn instalaria dependências fora da
   quarentena (ver `docs/dependencias.md`). Confirmações usam o `<dialog>` nativo.
 - Fontes Bricolage Grotesque / Figtree / IBM Plex Mono via `next/font` (servidas pelo app).
-- Gráficos (Fase 5) com **tabela alternativa** para leitor de tela.
+- Gráficos **feitos à mão em HTML/CSS, sem biblioteca** (Fase 5). O Recharts foi avaliado e
+  descartado: 19 pacotes a mais no navegador (Redux Toolkit, Immer, react-redux, partes do D3)
+  para dois gráficos de uma série cada. Seguem o guia de visualização de dados: cor única
+  validada (contraste ≥ 3:1), sem legenda (uma série), barras ≤ 24px com ponta arredondada,
+  rótulo de valor seletivo, tooltip no hover **e** no foco de teclado (só CSS) e uma
+  **tabela com os mesmos números**.
 - Interface em pt-BR; identificadores no código em inglês. Formatação com
   `Intl.NumberFormat('pt-BR', { style: 'currency', currency })`.
 

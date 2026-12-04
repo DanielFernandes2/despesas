@@ -8,6 +8,7 @@ import type { ExpenseCategory, Prisma } from '@/generated/prisma/client'
 import { prisma } from '../db'
 import { isUuid } from '../db-types'
 import { ConflictError, NotFoundError } from '../errors'
+import { activeMemberIds } from '../groups/active-members'
 import { lockGroup } from '../groups/lock'
 import { requireMembership } from '../groups/membership'
 
@@ -60,14 +61,6 @@ type Tx = Prisma.TransactionClient
 const toDbDate = (isoDate: string) => new Date(`${isoDate}T00:00:00.000Z`)
 const fromDbDate = (date: Date) => date.toISOString().slice(0, 10)
 
-async function activeMemberIds(db: Tx | typeof prisma, groupId: string) {
-  const members = await db.groupMember.findMany({
-    where: { groupId, leftAt: null },
-    select: { userId: true },
-  })
-  return new Set(members.map((m) => m.userId))
-}
-
 function involvedUserIds(split: SplitInput, paidById: string): string[] {
   const ids =
     split.method === 'EQUAL'
@@ -118,7 +111,7 @@ export async function createExpense(
     await requireMembership(groupId, userId, tx)
     await lockGroup(tx, groupId)
 
-    const shares = resolveShares(input, await activeMemberIds(tx, groupId))
+    const shares = resolveShares(input, await activeMemberIds(groupId, tx))
     const expense = await tx.expense.create({
       data: {
         groupId,
@@ -158,7 +151,7 @@ export async function updateExpense(
     await requireMembership(groupId, userId, tx)
     await lockGroup(tx, groupId)
 
-    const active = await activeMemberIds(tx, groupId)
+    const active = await activeMemberIds(groupId, tx)
     const before = await loadEditableExpense(tx, groupId, expenseId, active)
     const shares = resolveShares(input, active)
 
@@ -209,7 +202,7 @@ export async function deleteExpense(
     await requireMembership(groupId, userId, tx)
     await lockGroup(tx, groupId)
 
-    const active = await activeMemberIds(tx, groupId)
+    const active = await activeMemberIds(groupId, tx)
     const expense = await loadEditableExpense(tx, groupId, expenseId, active)
 
     await tx.expense.update({
@@ -255,7 +248,7 @@ export async function getExpense(
   })
   if (!expense) throw new NotFoundError()
 
-  const active = await activeMemberIds(prisma, groupId)
+  const active = await activeMemberIds(groupId)
   const involved = [expense.paidById, ...expense.shares.map((s) => s.userId)]
 
   return {
@@ -306,7 +299,7 @@ export async function listExpenses(
     },
   })
 
-  const active = await activeMemberIds(prisma, groupId)
+  const active = await activeMemberIds(groupId)
   const page = rows.slice(0, EXPENSES_PAGE_SIZE)
 
   return {
