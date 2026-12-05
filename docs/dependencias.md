@@ -145,6 +145,20 @@ anterior: [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9
 | ----------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `minimatch` (só dentro de `@typescript-eslint/typescript-estree`) | 11.0.9 → **11.0.10** (4 dias) | GitHub Actions com proveniência SLSA, como as versões anteriores; diff lido: o cache de padrões passa a usar `Object.create(null)`, então uma chave `__proto__` deixa de contaminar a chave do cache. Override com escopo, para não mexer nas outras versões do `minimatch` da árvore. |
 
+## Auditoria de 2026-12-05 (PR do Dependabot: dependências de produção)
+
+Primeiro PR do Dependabot. Ele só troca versões de pacotes que já estavam no projeto
+(nenhuma dependência nova). O CI passou nos dois jobs, incluindo `npm audit`.
+
+| Pacote                                     | De → para                     | Publicação | Verificação                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------ | ----------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `better-auth` + 7 pacotes `@better-auth/*` | 1.7.26 → **1.7.27** (14 dias) | 2026-11-20 | GitHub Actions com proveniência SLSA, sem scripts de instalação. Diff lido: proteção CSRF a mais no plugin `anonymous`, correções de `null` nos plugins `phone-number` e `username`, escolha de chave no `jwt` (nenhum desses plugins é usado aqui); no `core`, o `AsyncLocalStorage` passa a vir do módulo nativo do Node e a verificação de JWKS do OAuth aceita a chave em cache por até 2× a validade se o provedor ficar fora do ar. |
+| `lucide-react`                             | 1.75.0 → **1.77.0** (14 dias) | 2026-11-20 | GitHub Actions com proveniência SLSA. Diff: ícones novos e `toKebabCase` reescrito com uma regex simples (sem risco de backtracking); o resto é cabeçalho de versão.                                                                                                                                                                                                                                                                      |
+| `tailwind-merge`                           | 3.7.0 → **3.7.1** (15 dias)   | 2026-11-19 | GitHub Actions com proveniência SLSA. Diff: correções do parser de classes (aspas, modificador `!`) e reconhecimento de `--spacing()`, `--alpha()` e posições de máscara. Os "links" achados pela busca de padrões suspeitos eram só documentação.                                                                                                                                                                                        |
+
+`better-auth` 1.7.28 e 1.7.29 já existem, mas ainda estão na quarentena (10 e 6 dias); o
+Dependabot as propõe quando completarem 14 dias.
+
 ## Riscos aceitos
 
 - **ESLint 9 fora do suporte oficial** (ESLint 10 saiu em 2026-02). Ferramenta de
