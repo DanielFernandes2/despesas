@@ -32,6 +32,8 @@ export type ConflictCode =
   | 'INVOLVES_FORMER_MEMBER'
   /** Pagamento de uma pessoa para ela mesma. */
   | 'SAME_PERSON'
+  /** Grupo já tem o máximo de links de convite ativos. */
+  | 'TOO_MANY_INVITES'
 
 /** A ação viola uma regra de negócio no estado atual. */
 export class ConflictError extends Error {

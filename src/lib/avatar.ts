@@ -22,3 +22,12 @@ export function avatarHue(id: string): number {
   }
   return (hash >>> 0) % 360
 }
+
+/**
+ * Fundo do avatar de iniciais (texto branco). Luminosidade de 30%: o pior matiz
+ * (≈60°, amarelado) fica em 5,28:1, acima do mínimo WCAG AA de 4,5:1. Com 35% esse
+ * matiz caía para 4,08:1 — bug encontrado pelo axe-core na simulação do CI.
+ */
+export function avatarBackground(hue: number): string {
+  return `hsl(${hue} 45% 30%)`
+}

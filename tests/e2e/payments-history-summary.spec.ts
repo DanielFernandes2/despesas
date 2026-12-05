@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { fillSignUp, signIn, signOut, type Person } from './helpers'
+import { fillSignUp, signIn, signOut, type Person, testEmail } from './helpers'
 
 // IP simulado próprio (o limite de cadastros é por IP).
 test.use({ extraHTTPHeaders: { 'x-forwarded-for': '198.51.100.60' } })
 test.describe.configure({ mode: 'serial' })
 
-const gabi: Person = { name: 'Gabi Nunes', email: 'gabi@exemplo.com' }
-const hugo: Person = { name: 'Hugo Prado', email: 'hugo@exemplo.com' }
+const gabi: Person = { name: 'Gabi Nunes', email: testEmail('gabi') }
+const hugo: Person = { name: 'Hugo Prado', email: testEmail('hugo') }
 
 let groupPath = ''
 

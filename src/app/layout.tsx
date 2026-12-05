@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Figtree, IBM_Plex_Mono } from 'next/font/google'
+import { connection } from 'next/server'
 import './globals.css'
 
 // Baixadas no build e servidas pelo próprio app (nenhuma requisição ao Google no navegador).
@@ -31,9 +32,13 @@ export const viewport: Viewport = {
   themeColor: '#f2f4f3',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Renderização dinâmica em todas as páginas: a CSP usa um nonce novo por requisição,
+  // e uma página pré-gerada no build teria scripts sem o nonce (seriam bloqueados).
+  await connection()
+
   return (
     <html
       lang="pt-BR"

@@ -6,6 +6,7 @@ import {
   createInvite,
   getInvitePreview,
   INVITE_TTL_DAYS,
+  MAX_ACTIVE_INVITES,
   listActiveInvites,
   revokeInvite,
 } from '@/server/invites/invites'
@@ -51,6 +52,41 @@ describe('createInvite', () => {
 
     await expect(createInvite(group.id, intrusa.id)).rejects.toBeInstanceOf(
       NotFoundError,
+    )
+  })
+})
+
+describe('limite de convites ativos', () => {
+  it(`com ${MAX_ACTIVE_INVITES} links ativos o próximo é recusado; revogar um libera`, async () => {
+    const ana = await createTestUser()
+    const group = await createTestGroup(ana.id)
+    for (let i = 0; i < MAX_ACTIVE_INVITES; i++) {
+      await createInvite(group.id, ana.id)
+    }
+
+    await expect(createInvite(group.id, ana.id)).rejects.toMatchObject({
+      code: 'TOO_MANY_INVITES',
+    })
+
+    const [oldest] = await listActiveInvites(group.id, ana.id)
+    await revokeInvite(group.id, oldest!.id, ana.id)
+    await expect(createInvite(group.id, ana.id)).resolves.toHaveProperty(
+      'token',
+    )
+  })
+
+  it('links vencidos não contam para o limite', async () => {
+    const ana = await createTestUser()
+    const group = await createTestGroup(ana.id)
+    for (let i = 0; i < MAX_ACTIVE_INVITES; i++) {
+      await createInvite(group.id, ana.id)
+    }
+    await prisma.invite.updateMany({
+      where: { groupId: group.id },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    })
+    await expect(createInvite(group.id, ana.id)).resolves.toHaveProperty(
+      'token',
     )
   })
 })

@@ -4,9 +4,20 @@ export const PASSWORD = 'senha-de-teste-123'
 
 export type Person = { name: string; email: string }
 
-export const ana: Person = { name: 'Ana Souza', email: 'ana@exemplo.com' }
-export const bruno: Person = { name: 'Bruno Lima', email: 'bruno@exemplo.com' }
-export const carla: Person = { name: 'Carla Dias', email: 'carla@exemplo.com' }
+/**
+ * Sufixo único por processo de teste. Quando o CI repete um teste que falhou, ele roda
+ * num processo novo, com e-mails novos — sem esbarrar em "e-mail já existe".
+ */
+const RUN = `${process.pid.toString(36)}${Date.now().toString(36)}`
+
+/** E-mail fictício único desta execução (domínio reservado exemplo.com). */
+export function testEmail(local: string): string {
+  return `${local}-${RUN}@exemplo.com`
+}
+
+export const ana: Person = { name: 'Ana Souza', email: testEmail('ana') }
+export const bruno: Person = { name: 'Bruno Lima', email: testEmail('bruno') }
+export const carla: Person = { name: 'Carla Dias', email: testEmail('carla') }
 
 /** Preenche o formulário de cadastro (a página já deve estar aberta). */
 export async function fillSignUp(page: Page, person: Person) {

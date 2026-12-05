@@ -81,6 +81,7 @@ export async function renameGroupAction(
 export type InviteState =
   | { status: 'idle' }
   | { status: 'created'; inviteUrl: string; expiresAt: string }
+  | { status: 'error'; message: string }
 
 export async function createInviteAction(
   _prev: InviteState,
@@ -94,6 +95,13 @@ export async function createInviteAction(
     invite = await createInvite(groupId, user.id)
   } catch (error) {
     if (error instanceof NotFoundError) notFound()
+    if (error instanceof ConflictError && error.code === 'TOO_MANY_INVITES') {
+      return {
+        status: 'error',
+        message:
+          'Este grupo já tem 10 links ativos. Revogue um antes de gerar outro.',
+      }
+    }
     throw error
   }
 

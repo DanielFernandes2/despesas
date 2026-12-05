@@ -121,6 +121,30 @@ Avaliado e **não adotado**: **Recharts** 3.11 — 19 pacotes de runtime no nave
 (`@reduxjs/toolkit`, `immer`, `react-redux`, `redux`, `victory-vendor`, `es-toolkit`…),
 0 vulnerabilidades, mas peso e superfície desnecessários para dois gráficos simples.
 
+## Auditoria de 2026-12-04 (Fase 6 — acessibilidade e CI)
+
+| Item                         | Versão                                              | Publicado  | Publicador                        | Observação                                                                                                           |
+| ---------------------------- | --------------------------------------------------- | ---------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `@axe-core/playwright` (dev) | 4.14.0                                              | 2026-10-15 | GitHub Actions, proveniência SLSA | único pacote novo; o `axe-core` 4.14.1 já vinha do `eslint-plugin-jsx-a11y`; sem script de instalação; `npm audit` 0 |
+| `actions/checkout`           | v7.0.1 → `3d3c42e5aac5ba805825da76410c181273ba90b1` | 2026-07-20 | GitHub                            | fixada por SHA                                                                                                       |
+| `actions/setup-node`         | v7.1.0 → `949feb2413d6458794dcd2491c4babbbce0c15c1` | 2026-10-08 | GitHub                            | v7.2.0 (2026-12-02) dentro da quarentena                                                                             |
+| `actions/upload-artifact`    | v7.0.2 → `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | 2026-10-07 | GitHub                            | fixada por SHA                                                                                                       |
+
+Ações do GitHub são fixadas pelo **SHA do commit**, não pela tag: uma tag pode ser movida
+para outro código pelo dono do repositório; um SHA, não. O Dependabot propõe as
+atualizações (com `cooldown` de 14 dias, a mesma quarentena desta política).
+
+### Exceção de segurança encontrada pelo CI (2026-12-04)
+
+A simulação do CI rodou `npm audit` e encontrou um alerta publicado depois da auditoria
+anterior: [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+(severidade baixa) no `minimatch` 11.0.6–11.0.9, aninhado em
+`@typescript-eslint/typescript-estree` (lint, só em desenvolvimento).
+
+| Pacote                                                            | De → para                     | Verificação                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minimatch` (só dentro de `@typescript-eslint/typescript-estree`) | 11.0.9 → **11.0.10** (4 dias) | GitHub Actions com proveniência SLSA, como as versões anteriores; diff lido: o cache de padrões passa a usar `Object.create(null)`, então uma chave `__proto__` deixa de contaminar a chave do cache. Override com escopo, para não mexer nas outras versões do `minimatch` da árvore. |
+
 ## Riscos aceitos
 
 - **ESLint 9 fora do suporte oficial** (ESLint 10 saiu em 2026-02). Ferramenta de

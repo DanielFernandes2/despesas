@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { fillSignUp, signIn, signOut, type Person } from './helpers'
+import { fillSignUp, signIn, signOut, type Person, testEmail } from './helpers'
 
 // Este arquivo simula outro IP: o limite de cadastros é por IP e o arquivo de
 // autenticação também cria contas. Pessoas diferentes, redes diferentes.
 test.use({ extraHTTPHeaders: { 'x-forwarded-for': '198.51.100.40' } })
 test.describe.configure({ mode: 'serial' })
 
-const dana: Person = { name: 'Dana Rocha', email: 'dana@exemplo.com' }
-const edu: Person = { name: 'Edu Alves', email: 'edu@exemplo.com' }
-const fabi: Person = { name: 'Fabi Melo', email: 'fabi@exemplo.com' }
+const dana: Person = { name: 'Dana Rocha', email: testEmail('dana') }
+const edu: Person = { name: 'Edu Alves', email: testEmail('edu') }
+const fabi: Person = { name: 'Fabi Melo', email: testEmail('fabi') }
 
 let groupPath = ''
 

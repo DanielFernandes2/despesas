@@ -1,0 +1,31 @@
+# Atualizações propostas como PRs (nada é instalado sozinho).
+# cooldown de 14 dias = a mesma quarentena de docs/dependencias.md: versões recém-publicadas
+# esperam antes de virar PR. Correções de segurança continuam passando pelo audit no CI.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    groups:
+      dependencias-de-desenvolvimento:
+        dependency-type: development
+      dependencias-de-producao:
+        dependency-type: production
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14

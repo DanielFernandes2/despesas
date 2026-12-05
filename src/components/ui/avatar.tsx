@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { avatarHue, initialsOf } from '@/lib/avatar'
+import { avatarBackground, avatarHue, initialsOf } from '@/lib/avatar'
 import { cn } from '@/lib/cn'
 
 export type AvatarUser = { id: string; name: string; image: string | null }
@@ -46,7 +46,7 @@ export function Avatar({
         width: size,
         height: size,
         fontSize: Math.round(size * 0.4),
-        backgroundColor: `hsl(${avatarHue(user.id)} 45% 35%)`,
+        backgroundColor: avatarBackground(avatarHue(user.id)),
       }}
     >
       {initialsOf(user.name)}

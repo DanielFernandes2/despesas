@@ -1,6 +1,15 @@
 # Racha — arquitetura, modelo de dados e plano de fases
 
-> Status: **aprovado em 2026-12-03** (Fase 1). "Racha" é um nome provisório.
+> Status: **implementado** (Fases 1–6, dezembro de 2026). Proposta aprovada em 2026-12-03;
+> as mudanças feitas durante a implementação estão marcadas nas seções abaixo e resumidas aqui:
+>
+> - Autenticação com **Better Auth** em vez de Auth.js (v5 ainda em beta) — D2.
+> - Login pelo endpoint HTTP, porque chamadas diretas a `auth.api` ignoram o rate limit — seção 7.
+> - Interface sem shadcn/Radix e gráficos sem Recharts (dependências) — D6.
+> - Simplificação exata até **12** pessoas (não 15), trava do grupo e regra de quem saiu — seção 4.
+> - CSP com nonce, limite de 10 convites ativos, testes de acessibilidade e CI — Fase 6.
+>
+> Modelo de dados final: [`docs/modelo-de-dados.md`](modelo-de-dados.md).
 
 ## 1. Intenção
 

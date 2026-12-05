@@ -24,6 +24,11 @@ export function CreateInvite({ groupId }: { groupId: string }) {
       </form>
 
       <div aria-live="polite">
+        {state.status === 'error' && (
+          <p className="bg-deve/10 text-deve rounded-xl px-4 py-3 text-sm font-medium">
+            {state.message}
+          </p>
+        )}
         {state.status === 'created' && (
           <div className="bg-papel flex flex-col gap-3 rounded-xl p-4">
             <label htmlFor="link-convite" className="text-sm font-semibold">

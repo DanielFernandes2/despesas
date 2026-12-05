@@ -17,7 +17,7 @@ export function SummaryTables({
       <summary className="text-caneta inline-flex min-h-11 cursor-pointer items-center font-semibold">
         Ver os números em tabela
       </summary>
-      <div className="mt-3 grid gap-6 sm:grid-cols-2">
+      <div className="mt-3 grid items-start gap-6 sm:grid-cols-2">
         <table className="w-full text-sm">
           <caption className="mb-1 text-left font-semibold">
             Por categoria

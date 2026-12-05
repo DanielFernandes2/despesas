@@ -2,11 +2,14 @@ import 'server-only'
 import { Prisma } from '@/generated/prisma/client'
 import { prisma } from '../db'
 import { isUuid } from '../db-types'
-import { NotFoundError } from '../errors'
+import { ConflictError, NotFoundError } from '../errors'
+import { lockGroup } from '../groups/lock'
 import { requireMembership, requireOwner } from '../groups/membership'
 import { generateInviteToken, hashInviteToken } from './token'
 
 export const INVITE_TTL_DAYS = 7
+/** Evita gerar links em massa: revogue um antigo para gerar outro. */
+export const MAX_ACTIVE_INVITES = 10
 const DAY_MS = 24 * 60 * 60 * 1000
 /** Tokens reais têm 43 caracteres; qualquer coisa muito maior nem é consultada. */
 const MAX_TOKEN_LENGTH = 100
@@ -39,6 +42,14 @@ export async function createInvite(groupId: string, userId: string) {
 
   await prisma.$transaction(async (tx) => {
     await requireMembership(groupId, userId, tx)
+    // Trava o grupo para dois cliques simultâneos não passarem do limite juntos.
+    await lockGroup(tx, groupId)
+    const active = await tx.invite.count({
+      where: { groupId, revokedAt: null, expiresAt: { gt: new Date() } },
+    })
+    if (active >= MAX_ACTIVE_INVITES)
+      throw new ConflictError('TOO_MANY_INVITES')
+
     const invite = await tx.invite.create({
       data: {
         groupId,

@@ -20,6 +20,7 @@ import { computeShares, type SplitMethod } from '@/domain/split'
 import type { ExpenseCategory } from '@/generated/prisma/enums'
 import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/format-money'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 import type { ExpenseDetail } from '@/server/expenses/expenses'
 import {
   createExpenseAction,
@@ -176,6 +177,9 @@ export function ExpenseForm({
   // O servidor usa as mesmas regras da prévia: se a prévia já fecha, o erro que o
   // servidor devolveu antes é de uma versão antiga dos campos e não deve aparecer.
   const splitError = preview.status === 'ok' ? undefined : errors?.split
+
+  const statusMessage = splitError ?? preview.message
+  const announcedStatus = useDebouncedValue(statusMessage, 700)
 
   function toggleParticipant(id: string) {
     setParticipants((current) => {
@@ -431,7 +435,6 @@ export function ExpenseForm({
 
         <p
           id="divisao-status"
-          aria-live="polite"
           className={cn(
             'rounded-xl px-3 py-2 text-sm font-medium',
             splitError
@@ -443,7 +446,12 @@ export function ExpenseForm({
                   : 'text-grafite',
           )}
         >
-          {splitError ?? preview.message}
+          {statusMessage}
+        </p>
+        {/* Anunciado ao leitor de tela só depois de uma pausa na digitação (senão a
+            cada tecla). O texto visível acima continua atualizando na hora. */}
+        <p aria-live="polite" className="sr-only">
+          {announcedStatus}
         </p>
       </fieldset>
 

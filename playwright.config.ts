@@ -16,7 +16,15 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Tela de celular: o essencial (smoke e acessibilidade) também roda a 412px.
+    {
+      name: 'mobile',
+      use: { ...devices['Pixel 7'] },
+      testMatch: /(smoke|a11y)\.spec\.ts/,
+    },
+  ],
   webServer: {
     // Build de produção: testa o que de fato vai ao ar, não o modo dev.
     command: `npm run build && npm run start -- -p ${PORT}`,
