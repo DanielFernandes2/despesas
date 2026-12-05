@@ -131,8 +131,10 @@ Na primeira execução do E2E: `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright instal
   conta pré-cadastrada).
 
 **Nota de deploy:** o limite de tentativas usa o IP do cabeçalho `X-Forwarded-For`. Em
-produção, o proxy reverso (Vercel, Nginx…) precisa **sobrescrever** esse cabeçalho com o IP
-real; se ele repassar o valor enviado pelo cliente, o limite pode ser contornado.
+produção, o proxy reverso precisa **sobrescrever** esse cabeçalho com o IP real; se ele
+repassar o valor enviado pelo cliente, o limite pode ser contornado. A Vercel, usada na demo,
+sobrescreve. Passo a passo do deploy (Vercel + Neon, migrations no build, seed da demo) em
+[docs/deploy.md](docs/deploy.md).
 
 ## Limitações e próximos passos
 

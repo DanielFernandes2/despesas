@@ -33,4 +33,42 @@ describe('assertSeedTarget', () => {
       assertSeedTarget(url, { reset: true, hasData: false }),
     ).toThrow()
   })
+
+  describe('liberação explícita (demo em produção)', () => {
+    const neon =
+      'postgresql://u:p@ep-x.sa-east-1.aws.neon.tech/neondb?sslmode=require'
+
+    it('aceita outro banco quando o nome EXATO foi liberado', () => {
+      expect(() =>
+        assertSeedTarget(neon, {
+          reset: false,
+          hasData: false,
+          allowDatabase: 'neondb',
+        }),
+      ).not.toThrow()
+    })
+
+    it.each(['neon', 'neondb2', 'NEONDB', '*', ''])(
+      'recusa quando a liberação não bate com o nome: %j',
+      (allowDatabase) => {
+        expect(() =>
+          assertSeedTarget(neon, {
+            reset: false,
+            hasData: false,
+            allowDatabase,
+          }),
+        ).toThrow(/_dev/)
+      },
+    )
+
+    it('liberado, mas com dados e sem --reset: continua recusando', () => {
+      expect(() =>
+        assertSeedTarget(neon, {
+          reset: false,
+          hasData: true,
+          allowDatabase: 'neondb',
+        }),
+      ).toThrow(/--reset/)
+    })
+  })
 })

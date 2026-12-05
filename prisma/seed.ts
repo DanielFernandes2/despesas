@@ -1,7 +1,8 @@
 /**
  * Dados de demonstração:  npm run db:seed            (banco vazio)
  *                         npm run db:seed -- --reset (APAGA tudo e recria)
- * Só roda em banco cujo nome termina em _dev (ver seed-guard.ts).
+ * Só roda em banco cujo nome termina em _dev, salvo liberação explícita com
+ *   SEED_ALLOW_DATABASE=<nome exato do banco> (ver seed-guard.ts).
  */
 import 'dotenv/config'
 import { PrismaPg } from '@prisma/adapter-pg'
@@ -16,16 +17,18 @@ const DEFAULT_DEMO_PASSWORD = 'demo-racha-2026'
 async function main() {
   const url = process.env.DATABASE_URL
   const reset = process.argv.includes('--reset')
+  // Liberação explícita para a demo pública (ver seed-guard.ts e docs/deploy.md).
+  const allowDatabase = process.env.SEED_ALLOW_DATABASE || undefined
 
   // Confere o nome do banco ANTES de conectar.
-  assertSeedTarget(url, { reset, hasData: false })
+  assertSeedTarget(url, { reset, hasData: false, allowDatabase })
 
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: url }),
   })
   try {
     const hasData = (await prisma.user.count()) > 0
-    assertSeedTarget(url, { reset, hasData })
+    assertSeedTarget(url, { reset, hasData, allowDatabase })
 
     if (hasData) {
       const tables = await prisma.$queryRaw<{ tablename: string }[]>`

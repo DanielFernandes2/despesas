@@ -10,6 +10,14 @@ updates:
     cooldown:
       default-days: 14
     open-pull-requests-limit: 5
+    ignore:
+      # Os tipos acompanham o Node usado de fato (.nvmrc = 24), não o mais novo.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # Versão principal nova do ESLint só quando os plugins (next, jsx-a11y) suportarem;
+      # a troca é feita à mão, com o changelog lido.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
     groups:
       dependencias-de-desenvolvimento:
         dependency-type: development
@@ -29,3 +37,7 @@ updates:
       interval: monthly
     cooldown:
       default-days: 14
+    ignore:
+      # Versão principal do Postgres muda o formato dos dados no volume (exige dump/restore).
+      - dependency-name: 'postgres'
+        update-types: ['version-update:semver-major']

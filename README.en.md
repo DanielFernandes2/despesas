@@ -133,8 +133,10 @@ Before the first E2E run: `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chr
   account takeover).
 
 **Deployment note:** rate limiting reads the client IP from `X-Forwarded-For`. In
-production the reverse proxy (Vercel, Nginx…) must **overwrite** that header with the real
-IP; if it forwards whatever the client sent, the limit can be bypassed.
+production the reverse proxy must **overwrite** that header with the real IP; if it forwards
+whatever the client sent, the limit can be bypassed. Vercel, which hosts the demo, does
+overwrite it. Step-by-step deployment (Vercel + Neon, migrations at build time, demo seed) in
+[docs/deploy.md](docs/deploy.md) (Portuguese).
 
 ## Limitations and next steps
 
