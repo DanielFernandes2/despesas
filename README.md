@@ -9,6 +9,9 @@ possível de transferências** para quitar tudo.
 Projeto de portfólio full stack: Next.js 16, TypeScript, PostgreSQL, Prisma, Better Auth,
 Vitest e Playwright, com CI no GitHub Actions.
 
+**Demo:** [racha-wine.vercel.app](https://racha-wine.vercel.app). Entre com `ana@exemplo.com` e a
+senha `demo-racha-2026` (dados fictícios, ver [Dados de demonstração](#dados-de-demonstração)).
+
 ![Grupos com o saldo de cada um](docs/screenshots/01-grupos.png)
 
 | Saldos e quitação sugerida                | Resumo de gastos                          |

@@ -10,6 +10,9 @@ _rachar a conta_, "split the bill"; the interface is in Brazilian Portuguese.)
 Full-stack portfolio project: Next.js 16, TypeScript, PostgreSQL, Prisma, Better Auth,
 Vitest and Playwright, with CI on GitHub Actions.
 
+**Live demo:** [racha-wine.vercel.app](https://racha-wine.vercel.app). Sign in as
+`ana@exemplo.com` with the password `demo-racha-2026` (fictional data, see [Demo data](#demo-data)).
+
 ![Groups with each balance](docs/screenshots/01-grupos.png)
 
 | Balances and suggested settlement           | Spending summary                           |
